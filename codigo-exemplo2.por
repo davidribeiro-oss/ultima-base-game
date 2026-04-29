@@ -31,8 +31,21 @@ programa {
 		// escolha manual do kit 
 		cadeia escolha_kit
 
+		// --- NOVAS VARIÁVEIS: SISTEMA DE ANIMAIS ---
+		logico tem_animal = falso
+		cadeia tipo_animal = ""
+		inteiro chance_animal = 50 // 50% de chance de encontrar um animal ao explorar
+
+
 		escreva("=== A ÚLTIMA BASE HUMANA ===\n")
 		escreva("Sobreviva à Cidade. Chegue à Base.\n\n")
+
+		// --- NOVO: EXPLICAÇÃO DOS ANIMAIS NO INÍCIO ---
+		escreva("--- GUIA DE COMPANHEIROS ANIMAIS ---\n")
+		escreva("[Cachorro]: Proteção fiel. Reduz o dano sofrido em eventos perigosos,Dano evento = -10,.\n")
+		escreva("[Gato]    : Conforto no caos. Aumenta a recuperação de energia ao descansar, Descansar = +5,.\n")
+		escreva("[Papagaio]: Sentinela alado. Avisa sobre perigos e ajuda a achar suprimentos, tem 60% de avistar um evento perigoso,\nreduz a chance de evento em -10,.\n")
+		escreva("------------------------------------\n\n")
 
 		// --- 1. ESCOLHA DA FACÇÃO ---
 		faca {
@@ -106,13 +119,44 @@ programa {
 					energia = energia - 15
 					total_exploracoes = total_exploracoes + 1
 					escreva("> Você avançou pelas ruas perigosas.\n")
+					
+						// LÓGICA DE ENCONTRAR ANIMAL
+					se (nao tem_animal e u.sorteia(1, 100) <= chance_animal) {
+						inteiro animal_sorteado = u.sorteia(1, 3)
+						inteiro decisao
+						
+						se (animal_sorteado == 1) tipo_animal = "Cachorro"
+						senao se (animal_sorteado == 2) tipo_animal = "Gato"
+						senao tipo_animal = "Papagaio"
+
+						escreva("\n[EVENTO] Você encontrou um ", tipo_animal, " assustado em um beco!\n")
+						escreva("Deseja adotá-lo? (1-Sim / 2-Não): ")
+						leia(decisao)
+
+						se (decisao == 1) {
+							tem_animal = verdadeiro
+							escreva("> Agora o ", tipo_animal, " segue seus passos.\n")
+						} senao {
+							tipo_animal = ""
+						}
+					}
 					pare
+
+
 				caso 2:
 					se (faccao == 1) { 
 						energia = energia - 8 // Militar descansa pior
 					} senao {
 						energia = energia - 5 
 					}
+
+
+					// BÔNUS DO GATO: Melhora o descanso
+					se (tipo_animal == "Gato") {
+						energia = energia + 7
+						escreva("> O Gato ronrona ao seu lado. Descanso melhorado! (+7)\n")
+					}
+
 					total_descansos = total_descansos + 1
 					escreva ("Voce descansou normalmente")
 					pare
@@ -122,6 +166,7 @@ programa {
 					} senao {
 						energia = energia + 10
 					}
+
 					
 					// Bônus do Saqueador
 					se (faccao == 3 e u.sorteia(1, 100) <= 40) {
@@ -145,6 +190,14 @@ programa {
 				energia = energia_max
 			}
 
+			// --- 4. ALERTA DO PAPAGAIO (NOVA LÓGICA) ---
+			se (tipo_animal == "Papagaio" e u.sorteia(1, 100) <= 60) {
+				// O papagaio tem 60% de chance de detectar um evento antes dele ocorrer
+				escreva("\n[AVISO DO PAPAGAIO] *CRUÁ! PERIGO À FRENTE! CRUÁ!*\n")
+				escreva("> Você se preparou melhor e a chance de emboscada diminuiu.\n")
+				chance_evento = chance_evento - 10 // Reduz a chance do evento acontecer neste turno
+			}
+
 			// --- 6. EVENTOS ALEATÓRIOS ---
 			se (u.sorteia(1, 100) <= chance_evento) {
 				total_eventos = total_eventos + 1
@@ -157,6 +210,14 @@ programa {
 				} senao {
 					dano_evento = 20 // Padrão
 				}
+				
+				// BÔNUS DO CACHORRO: Reduz dano de eventos
+				se (tipo_animal == "Cachorro") {
+					dano_evento = dano_evento - 8
+					escreva("> O Cachorro rosnou avisando do perigo! Dano reduzido.\n")
+				}
+				se (dano_evento < 0) dano_evento = 0
+
 
 				// Descrição do Evento
 				inteiro qual_evento = u.sorteia(1, 4)
@@ -218,6 +279,7 @@ programa {
 		escreva("Energia final: ", energia, "\n")
 		escreva("Explorações feitas: ", total_exploracoes, "\n")
 		escreva("Descansos realizados: ", total_descansos, "\n")
+		escreva("Companheiro animal   : ", tipo_animal, "\n")
 		escreva("Buscas por suprimentos: ", total_suprimentos, "\n")
 		escreva("Eventos perigosos enfrentados: ", total_eventos, "\n")
 		
@@ -233,7 +295,7 @@ programa {
  * Esta seção do arquivo guarda informações do Portugol Studio.
  * Você pode apagá-la se estiver utilizando outro editor.
  * 
- * @POSICAO-CURSOR = 1795; 
+ * @POSICAO-CURSOR = 1501; 
  * @PONTOS-DE-PARADA = ;
  * @SIMBOLOS-INSPECIONADOS = ;
  * @FILTRO-ARVORE-TIPOS-DE-DADO = inteiro, real, logico, cadeia, caracter, vazio;
