@@ -223,7 +223,7 @@ programa {
 
 
 				// Descrição do Evento
-				inteiro qual_evento = u.sorteia(1, 4)
+				inteiro qual_evento = u.sorteia(1, 10)
 				escreva("!! PERIGO: ")
 				escolha(qual_evento) {
 					caso 1: escreva("Uma horda de zumbis te cercou!\n") pare
